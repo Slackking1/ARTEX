@@ -46,11 +46,13 @@ services:
   # "chdir to cwd /workspace/iN: no such file or directory". The base file gives
   # the panel a named volume but leaves these host roots on the ./data bind —
   # two different filesystems. Point them at the data volume's real backing
-  # path. (Volume name = <compose-project>_data = artex_data for this dir.)
+  # path. The volume is <compose-project>_data; the default follows the project
+  # name (so it tracks the checkout directory), and ARTEX_DATA_VOLUME in .env
+  # overrides it when a fixed name is set via COMPOSE_PROJECT_NAME.
   artex-runner:
     environment:
-      ARTEX_HOST_WORKSPACE_ROOT: /var/lib/docker/volumes/artex_data/_data/tasks
-      ARTEX_HOST_AUDIT_ROOT: /var/lib/docker/volumes/artex_data/_data/egress-audit
+      ARTEX_HOST_WORKSPACE_ROOT: /var/lib/docker/volumes/${ARTEX_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-artex}_data}/_data/tasks
+      ARTEX_HOST_AUDIT_ROOT: /var/lib/docker/volumes/${ARTEX_DATA_VOLUME:-${COMPOSE_PROJECT_NAME:-artex}_data}/_data/egress-audit
 
 volumes:
   data:
