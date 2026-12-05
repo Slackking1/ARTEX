@@ -39,6 +39,18 @@ services:
       - data:/app/data
       - keys:/app/keys
       - skills:/app/skills
+  # The runner launches each task's worker container and bind-mounts that task's
+  # workspace into it, using ARTEX_HOST_WORKSPACE_ROOT as the bind source. It
+  # must point at the SAME filesystem the panel writes to, or workers get an
+  # empty /workspace and every Bash step dies with
+  # "chdir to cwd /workspace/iN: no such file or directory". The base file gives
+  # the panel a named volume but leaves these host roots on the ./data bind —
+  # two different filesystems. Point them at the data volume's real backing
+  # path. (Volume name = <compose-project>_data = artex_data for this dir.)
+  artex-runner:
+    environment:
+      ARTEX_HOST_WORKSPACE_ROOT: /var/lib/docker/volumes/artex_data/_data/tasks
+      ARTEX_HOST_AUDIT_ROOT: /var/lib/docker/volumes/artex_data/_data/egress-audit
 
 volumes:
   data:
